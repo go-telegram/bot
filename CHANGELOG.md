@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.31.1 (2026-12-02)
+
+- Fix JSON encoding of interactive story areas: `StoryAreaType` now sends the
+  selected variant's fields in the format expected by the Bot API (#331).
+
 ## v1.31.0 (2026-11-26)
 
 ### Breaking changes
