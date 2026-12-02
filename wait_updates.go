@@ -85,6 +85,11 @@ func (b *Bot) start(ctx context.Context, webhook bool) {
 		go func() {
 			defer polling.Done()
 			defer cancel()
+			pollingDone, ok := b.acquirePolling(runCtx)
+			if !ok {
+				return
+			}
+			defer b.releasePolling(pollingDone)
 			b.getUpdates(runCtx, run.queue)
 		}()
 	}
@@ -162,6 +167,35 @@ func (b *Bot) endUpdates() {
 	b.updatesRun = nil
 	b.updatesMx.Unlock()
 	close(run.done)
+}
+
+func (b *Bot) acquirePolling(ctx context.Context) (chan struct{}, bool) {
+	done := make(chan struct{})
+	for ctx.Err() == nil {
+		b.updatesMx.Lock()
+		previous := b.pollingDone
+		if previous == nil {
+			b.pollingDone = done
+			b.updatesMx.Unlock()
+			return done, true
+		}
+		b.updatesMx.Unlock()
+		select {
+		case <-previous:
+		case <-ctx.Done():
+			return nil, false
+		}
+	}
+	return nil, false
+}
+
+func (b *Bot) releasePolling(done chan struct{}) {
+	b.updatesMx.Lock()
+	if b.pollingDone == done {
+		b.pollingDone = nil
+	}
+	b.updatesMx.Unlock()
+	close(done)
 }
 
 func (b *Bot) waitUpdates(run *updatesRun, handlers *sync.WaitGroup) {

@@ -982,3 +982,74 @@ func TestBot_StartShutdownGraceWithNotAsyncHandlers(t *testing.T) {
 		})
 	}
 }
+
+func TestBot_StartShutdownGraceSerializesPollingRestart(t *testing.T) {
+	ctx1, cancel1 := context.WithCancel(context.Background())
+	defer cancel1()
+
+	errEntered := make(chan struct{})
+	releaseErr := make(chan struct{})
+	var releaseErrOnce sync.Once
+	unlockErr := func() { releaseErrOnce.Do(func() { close(releaseErr) }) }
+	defer unlockErr()
+
+	offsets := make(chan string, 4)
+	var pollCalls int32
+
+	b, err := New("xxx", WithSkipGetMe(), WithShutdownGrace(20*time.Millisecond),
+		WithErrorsHandler(func(err error) {
+			close(errEntered)
+			<-releaseErr
+		}),
+		WithHTTPClient(time.Second, getUpdatesClientFunc(func(req *http.Request) (*http.Response, error) {
+			offsets <- req.FormValue("offset")
+			if atomic.AddInt32(&pollCalls, 1) == 1 {
+				// Valid update_id with invalid message payload triggers b.error while decoding.
+				return getUpdatesJSONResponse(`{"ok":true,"result":[{"update_id":10,"message":"bad"}]}`), nil
+			}
+			<-req.Context().Done()
+			return nil, req.Context().Err()
+		})))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	stopped1 := make(chan struct{})
+	go func() {
+		defer close(stopped1)
+		b.Start(ctx1)
+	}()
+
+	if got := waitForUpdateTest(t, offsets, "first poll offset"); got != "1" {
+		t.Fatalf("first poll offset = %q, want 1", got)
+	}
+	waitForUpdateTest(t, errEntered, "first poller to enter error handler")
+
+	// Cancel first run; Start returns after shutdownGrace while first poller is still blocked in b.error.
+	cancel1()
+	waitForUpdateTest(t, stopped1, "first Start to return after grace timeout")
+
+	// Start second run while first poller is still held.
+	ctx2, cancel2 := context.WithCancel(context.Background())
+	defer cancel2()
+	stopped2 := make(chan struct{})
+	go func() {
+		defer close(stopped2)
+		b.Start(ctx2)
+	}()
+
+	select {
+	case got := <-offsets:
+		t.Fatalf("second poller sent request (offset=%q) before first poller exited", got)
+	case <-time.After(30 * time.Millisecond):
+	}
+
+	// Release first poller; it confirms update_id 10 and exits, allowing second poller to start with offset=11.
+	unlockErr()
+	if got := waitForUpdateTest(t, offsets, "second poll offset"); got != "11" {
+		t.Fatalf("second poll offset = %q, want 11", got)
+	}
+
+	cancel2()
+	waitForUpdateTest(t, stopped2, "second Start to return")
+}

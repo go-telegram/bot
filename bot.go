@@ -72,6 +72,7 @@ type Bot struct {
 	shutdownGrace  time.Duration
 	updatesMx      sync.Mutex
 	updatesRun     *updatesRun
+	pollingDone    chan struct{}
 }
 
 // New creates new Bot instance
