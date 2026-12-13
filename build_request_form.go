@@ -204,6 +204,8 @@ func buildRequestForm(w *multipart.Writer, params any) (int, error) {
 			err = addFormFieldInputMediaSlice(form, fieldName, ss)
 		case []models.InlineQueryResult:
 			err = addFormFieldInlineQueryResultSlice(form, fieldName, vv)
+		case models.InputSticker:
+			err = addFormFieldInputSticker(form, fieldName, vv)
 		case []models.InputSticker:
 			err = addFormFieldInputStickerSlice(form, fieldName, vv)
 		case models.InputRichMessage:
@@ -451,17 +453,34 @@ func addFormFieldInlineQueryResultSlice(form *requestForm, fieldName string, val
 	return form.addFieldPart(fieldName, strings.NewReader("["+strings.Join(lines, ",")+"]"))
 }
 
+func addInputStickerFilePart(form *requestForm, sticker models.InputSticker) error {
+	if !strings.HasPrefix(sticker.Sticker, "attach://") {
+		return nil
+	}
+	filename := strings.TrimPrefix(sticker.Sticker, "attach://")
+	if !form.hasFilePart(filename) && readerIsNil(sticker.StickerAttachment) {
+		return fmt.Errorf("nil StickerAttachment for attach://%s", filename)
+	}
+	return form.addFilePart(filename, filename, sticker.StickerAttachment)
+}
+
+func addFormFieldInputSticker(form *requestForm, fieldName string, value models.InputSticker) error {
+	if err := addInputStickerFilePart(form, value); err != nil {
+		return err
+	}
+	line, errEncode := json.Marshal(value)
+	if errEncode != nil {
+		return errEncode
+	}
+
+	return form.addFieldPart(fieldName, bytes.NewReader(line))
+}
+
 func addFormFieldInputStickerSlice(form *requestForm, fieldName string, value []models.InputSticker) error {
 	var lines []string
 	for _, sticker := range value {
-		if strings.HasPrefix(sticker.Sticker, "attach://") {
-			filename := strings.TrimPrefix(sticker.Sticker, "attach://")
-			if !form.hasFilePart(filename) && readerIsNil(sticker.StickerAttachment) {
-				return fmt.Errorf("nil StickerAttachment for attach://%s", filename)
-			}
-			if err := form.addFilePart(filename, filename, sticker.StickerAttachment); err != nil {
-				return err
-			}
+		if err := addInputStickerFilePart(form, sticker); err != nil {
+			return err
 		}
 		line, errEncode := json.Marshal(sticker)
 		if errEncode != nil {
