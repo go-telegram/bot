@@ -390,7 +390,7 @@ params := &bot.SendPhotoParams{
     Photo:   &models.InputFileString{Data: inputFileData},
 }
 
-bot.SendPhoto(ctx, params)
+b.SendPhoto(ctx, params)
 ```
 
 [Demo in examples](examples/send_photo/main.go)
@@ -405,7 +405,7 @@ params := &bot.SendPhotoParams{
     Photo:   &models.InputFileUpload{Filename: "image.png", Data: bytes.NewReader(fileContent)},
 }
 
-bot.SendPhoto(ctx, params)
+b.SendPhoto(ctx, params)
 ```
 
 [Demo in examples](examples/send_photo_upload/main.go)
@@ -441,7 +441,7 @@ params := &bot.SendMediaGroupParams{
     },
 }
 
-bot.SendMediaGroup(ctx, params)
+b.SendMediaGroup(ctx, params)
 ```
 
 [Demo in examples](examples/send_media_group/main.go)
@@ -522,7 +522,7 @@ Escape only unescaped special symbols for Telegram MarkdownV2 syntax
 
 Returns fast random a-zA-Z string with n length
 
-### `True() bool`, `False() bool`
+### `True() *bool`, `False() *bool`
 
 Allows you to define `*bool` values for params, which require `*bool`, like `SendPollParams`
 
@@ -530,7 +530,7 @@ Allows you to define `*bool` values for params, which require `*bool`, like `Sen
 p := &bot.SendPollParams{
     ChatID: chatID,
     Question: "Question",
-    Options: []string{"Option 1", "Option 2"},
+    Options: []models.InputPollOption{{Text: "Option 1"}, {Text: "Option 2"}},
     IsAnonymous: bot.False(),
 }
 
