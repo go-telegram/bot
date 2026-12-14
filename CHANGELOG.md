@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.32.0 (2026-12-14)
+
+- Use `WithShutdownGrace(d)` with a positive duration to give running handlers
+  up to `d` to finish after shutdown starts. `Start` and `StartWebhook` keep
+  handler contexts alive during that period. By default, they cancel handler
+  contexts immediately and wait for all running handlers to return (#326, #329).
+- Fix `AddStickerToSet` and `ReplaceStickerInSet` so they upload the file from
+  `StickerAttachment` when `InputSticker.Sticker` uses `attach://` (#333, #334).
+
 ## v1.31.1 (2026-12-02)
 
 - Fix JSON encoding of interactive story areas: `StoryAreaType` now sends the
