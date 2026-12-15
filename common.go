@@ -1,6 +1,7 @@
 package bot
 
 import (
+	"bytes"
 	"crypto/hmac"
 	"encoding/json"
 	"math/rand"
@@ -8,6 +9,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 const shouldBeEscaped = "_*[]()~`>#+-=|{}.!"
@@ -45,6 +48,28 @@ func EscapeMarkdownUnescaped(s string) string {
 		result = append(result, r)
 	}
 	return string(result)
+}
+
+// ParseCommandParams returns the arguments after an exact leading command,
+// including any @username. An empty or unmatched command returns []string{text}.
+// Without delimiters it returns the trimmed remainder as one string.
+// Otherwise it splits on whitespace and the supplied ASCII delimiters.
+func ParseCommandParams(command, text string, delim ...byte) []string {
+	if command == "" || !strings.HasPrefix(text, command) {
+		return []string{text}
+	}
+	rest := text[len(command):]
+	if first, _ := utf8.DecodeRuneInString(rest); rest != "" && !unicode.IsSpace(first) {
+		return []string{text}
+	}
+
+	rest = strings.TrimSpace(rest)
+	if len(delim) == 0 {
+		return []string{rest}
+	}
+	return strings.FieldsFunc(rest, func(r rune) bool {
+		return unicode.IsSpace(r) || (r < utf8.RuneSelf && bytes.IndexByte(delim, byte(r)) >= 0)
+	})
 }
 
 const letterBytes = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
