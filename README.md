@@ -518,6 +518,17 @@ Escape special symbols for Telegram MarkdownV2 syntax
 
 Escape only unescaped special symbols for Telegram MarkdownV2 syntax
 
+### `ParseCommandParams(command, text string, delim ...byte) []string`
+
+Pass the exact leading command, including the slash and any `@username`. The command must end at whitespace or the end of the message. If it is empty or doesn't match, the helper returns `[]string{text}` unchanged.
+
+Without delimiters, the helper trims surrounding whitespace and returns one string, preserving internal spaces. With delimiters, it splits on whitespace and any supplied ASCII delimiter, skipping empty fields.
+
+```go
+bot.ParseCommandParams("/register", "/register first  last") // []string{"first  last"}
+bot.ParseCommandParams("/register", "/register username+password:email", ':', '+') // []string{"username", "password", "email"}
+```
+
 ### `RandomString(n int) string`
 
 Returns fast random a-zA-Z string with n length

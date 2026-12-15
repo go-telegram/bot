@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"net/url"
+	"reflect"
 	"sort"
 	"strings"
 	"testing"
@@ -29,6 +30,39 @@ func TestEscapeMarkdownUnescaped(t *testing.T) {
 	res := EscapeMarkdownUnescaped("foo \\! _*[]()~`>#+-=|{}.! bar")
 	if res != "foo \\! \\_\\*\\[\\]\\(\\)\\~\\`\\>\\#\\+\\-\\=\\|\\{\\}\\.\\! bar" {
 		t.Fatalf("unexpected result %q", res)
+	}
+}
+
+func TestParseCommandParams(t *testing.T) {
+	tests := []struct {
+		name    string
+		command string
+		text    string
+		delim   []byte
+		want    []string
+	}{
+		{"colon", "/register", "/register username:password", []byte{':'}, []string{"username", "password"}},
+		{"single argument", "/register", "/register username", nil, []string{"username"}},
+		{"mixed delimiters", "/register", "/register username+password:email", []byte{':', '+'}, []string{"username", "password", "email"}},
+		{"internal spaces", "/register", "/register   first  last  ", nil, []string{"first  last"}},
+		{"repeated separators", "/register", "/register\t::one::\ttwo\tthree:", []byte{':'}, []string{"one", "two", "three"}},
+		{"literal punctuation", "/register", "/register a-b]c", []byte{'-', ']'}, []string{"a", "b", "c"}},
+		{"UTF-8", "/register", "/register\u2003名前:пароль", []byte{':'}, []string{"名前", "пароль"}},
+		{"short text", "/register", "/reg", nil, []string{"/reg"}},
+		{"longer command", "/register", "/registering a:b", []byte{':'}, []string{"/registering a:b"}},
+		{"empty command", "", " a:b ", []byte{':'}, []string{" a:b "}},
+		{"explicit username", "/register@mybot", "/register@mybot user", nil, []string{"user"}},
+		{"missing username", "/register", "/register@mybot user", nil, []string{"/register@mybot user"}},
+		{"bare command", "/register", "/register", nil, []string{""}},
+		{"bare command with delimiter", "/register", "/register", []byte{':'}, []string{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := ParseCommandParams(tt.command, tt.text, tt.delim...)
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Fatalf("got %q, want %q", got, tt.want)
+			}
+		})
 	}
 }
 
