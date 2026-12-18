@@ -28,9 +28,15 @@ func (e *TooManyRequestsError) Error() string {
 	return fmt.Sprintf("%s: retry_after %d", e.Message, e.RetryAfter)
 }
 
+// Is reports whether target is ErrorTooManyRequests, so errors.Is works
+// the same way it does for the other API errors.
+func (e *TooManyRequestsError) Is(target error) bool {
+	return target == ErrorTooManyRequests
+}
+
 func IsTooManyRequestsError(err error) bool {
-	_, ok := err.(*TooManyRequestsError)
-	return ok
+	var tooManyRequestsErr *TooManyRequestsError
+	return errors.As(err, &tooManyRequestsErr)
 }
 
 type MigrateError struct {
@@ -42,7 +48,13 @@ func (e *MigrateError) Error() string {
 	return fmt.Sprintf("%s: migrate_to_chat_id %d", e.Message, e.MigrateToChatID)
 }
 
+// Is reports whether target is ErrorBadRequest, which is how Telegram
+// reports a chat migration.
+func (e *MigrateError) Is(target error) bool {
+	return target == ErrorBadRequest
+}
+
 func IsMigrateError(err error) bool {
-	_, ok := err.(*MigrateError)
-	return ok
+	var migrateErr *MigrateError
+	return errors.As(err, &migrateErr)
 }
