@@ -677,6 +677,16 @@ if errors.Is(err, mybot.ErrorConflict) {
 }
 ```
 
+### Rate limiting
+
+The [rate limiting example](examples/rate_limit/main.go) spaces `SendMessage` calls
+at least one second apart across all chats. On a 429 with a positive `RetryAfter`,
+it waits for the specified number of seconds and retries once. Canceling the bot's
+context interrupts the wait.
+
+Run `go run ./examples/rate_limit` with `EXAMPLE_TELEGRAM_BOT_TOKEN` set and send
+the bot several text messages in quick succession.
+
 ## Other
 
 - `bot.ID() int64` - returns bot ID. Bot ID is a unique identifier for the bot, obtained from the token as first part before `:`. Example: `110201543:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw` - bot ID is `110201543`. Returns 0 if the prefix cannot be parsed as an `int64`, including overflow. This method does not validate or authenticate the token.
