@@ -222,6 +222,18 @@ func buildRequestForm(w *multipart.Writer, params any) (int, error) {
 		fieldsCount++
 	}
 
+	// After the fields, so that an option can reference the file of the poll's own media.
+	if poll, ok := params.(*SendPollParams); ok {
+		for _, option := range poll.Options {
+			if isNilValue(option.Media) {
+				continue
+			}
+			if err := addInputMediaAttachment(form, option.Media); err != nil {
+				return 0, err
+			}
+		}
+	}
+
 	return fieldsCount, nil
 }
 
