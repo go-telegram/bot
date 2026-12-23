@@ -1320,14 +1320,18 @@ func Test_buildRequestForm_pollOptionMedia(t *testing.T) {
 	photo := func(name, content string) *models.InputMediaPhoto {
 		return &models.InputMediaPhoto{Media: "attach://" + name, MediaAttachment: strings.NewReader(content)}
 	}
-	shared := photo("shared.jpg", "shared")
+	shared, everywhere := photo("shared.jpg", "shared"), photo("everywhere.jpg", "everywhere")
+	thumbnail := func() *models.InputFileUpload {
+		return &models.InputFileUpload{Filename: "t.jpg", Data: strings.NewReader("thumb")}
+	}
 
 	tests := []struct {
-		name      string
-		media     models.InputMedia
-		options   []models.InputMedia
-		expect    string // file parts as name=content
-		expectErr string
+		name             string
+		media            models.InputMedia
+		explanationMedia models.InputMedia
+		options          []models.InputMedia
+		expect           string // file parts as name=content
+		expectErr        string
 	}{
 		{
 			name:    "each option uploads its file",
@@ -1344,9 +1348,20 @@ func Test_buildRequestForm_pollOptionMedia(t *testing.T) {
 			options: []models.InputMedia{&models.InputMediaVideo{
 				Media:           "attach://v.mp4",
 				MediaAttachment: strings.NewReader("video"),
-				Thumbnail:       &models.InputFileUpload{Filename: "t.jpg", Data: strings.NewReader("thumb")},
+				Thumbnail:       thumbnail(),
 			}},
 			expect: "v.mp4=video,t.jpg=thumb",
+		},
+		{
+			name:    "thumbnail for a video that is not uploaded",
+			options: []models.InputMedia{&models.InputMediaVideo{Media: "file_id", Thumbnail: thumbnail()}},
+			expect:  "t.jpg=thumb",
+		},
+		{
+			name:    "thumbnail for the video of the poll media",
+			media:   &models.InputMediaVideo{Media: "attach://v.mp4", MediaAttachment: strings.NewReader("video")},
+			options: []models.InputMedia{&models.InputMediaVideo{Media: "attach://v.mp4", Thumbnail: thumbnail()}},
+			expect:  "v.mp4=video,t.jpg=thumb",
 		},
 		{
 			name: "live photo with only the still uploaded",
@@ -1364,16 +1379,23 @@ func Test_buildRequestForm_pollOptionMedia(t *testing.T) {
 			expect:  "p.jpg=poll,a.jpg=a",
 		},
 		{
-			name:    "option repeats the file of the poll media with its own reader",
-			media:   photo("p.jpg", "poll"),
-			options: []models.InputMedia{photo("p.jpg", "poll")},
-			expect:  "p.jpg=poll",
+			name:             "option references the file of the explanation media",
+			explanationMedia: photo("e.jpg", "explanation"),
+			options:          []models.InputMedia{&models.InputMediaPhoto{Media: "attach://e.jpg"}},
+			expect:           "e.jpg=explanation",
+		},
+		{
+			name:             "one file in the poll, the explanation and an option",
+			media:            everywhere,
+			explanationMedia: everywhere,
+			options:          []models.InputMedia{everywhere},
+			expect:           "everywhere.jpg=everywhere",
 		},
 		{
 			name: "nothing to upload",
 			options: []models.InputMedia{
 				&models.InputMediaPhoto{Media: "file_id"},
-				&models.InputMediaVideo{Media: "file_id", Thumbnail: &models.InputFileUpload{}},
+				&models.InputMediaVideo{Media: "file_id", Thumbnail: &models.InputFileString{Data: "thumb_id"}},
 				&models.InputMediaLocation{Latitude: 1, Longitude: 2},
 			},
 		},
@@ -1387,10 +1409,22 @@ func Test_buildRequestForm_pollOptionMedia(t *testing.T) {
 			options:   []models.InputMedia{photo("a.jpg", "a"), photo("a.jpg", "b")},
 			expectErr: `duplicate form part name "a.jpg"`,
 		},
+		{
+			name:      "another file under the name of the poll media",
+			media:     photo("p.jpg", "poll"),
+			options:   []models.InputMedia{photo("p.jpg", "option")},
+			expectErr: `duplicate form part name "p.jpg"`,
+		},
+		{
+			name:             "another file under the name of the explanation media",
+			explanationMedia: photo("e.jpg", "explanation"),
+			options:          []models.InputMedia{photo("e.jpg", "option")},
+			expectErr:        `duplicate form part name "e.jpg"`,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			params := &SendPollParams{ChatID: 1, Question: "q", Media: tt.media}
+			params := &SendPollParams{ChatID: 1, Question: "q", Media: tt.media, ExplanationMedia: tt.explanationMedia}
 			for _, media := range tt.options {
 				params.Options = append(params.Options, models.InputPollOption{Text: "o", Media: media})
 			}

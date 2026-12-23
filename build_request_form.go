@@ -224,8 +224,13 @@ func buildRequestForm(w *multipart.Writer, params any) (int, error) {
 
 	// After the fields, so that an option can reference the file of the poll's own media.
 	if poll, ok := params.(*SendPollParams); ok {
-		if err := addPollOptionAttachments(form, poll.Options); err != nil {
-			return 0, err
+		for _, option := range poll.Options {
+			if isNilValue(option.Media) {
+				continue
+			}
+			if err := addInputMediaAttachment(form, option.Media); err != nil {
+				return 0, err
+			}
 		}
 	}
 
@@ -359,40 +364,6 @@ func addFormFieldInputMediaSlice(form *requestForm, fieldName string, value []in
 	}
 
 	return form.addFieldPart(fieldName, strings.NewReader("["+strings.Join(lines, ",")+"]"))
-}
-
-// addPollOptionAttachments adds the attach:// uploads referenced by the media of poll
-// options. An option whose references already resolve to files of the poll's own media
-// is skipped. The options to upload are picked before any of them is written, so two
-// options naming different files alike are still rejected.
-func addPollOptionAttachments(form *requestForm, options []models.InputPollOption) error {
-	var pending []inputMedia
-	for _, option := range options {
-		if option.Media != nil && hasUnresolvedAttachment(form, option.Media) {
-			pending = append(pending, option.Media)
-		}
-	}
-	for _, media := range pending {
-		if err := addInputMediaAttachment(form, media); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// hasUnresolvedAttachment reports whether a media item references a file part that is
-// not written yet.
-func hasUnresolvedAttachment(form *requestForm, value inputMedia) bool {
-	refs := []string{value.GetMedia()}
-	if live, ok := value.(*models.InputMediaLivePhoto); ok {
-		refs = append(refs, live.Photo)
-	}
-	for _, ref := range refs {
-		if strings.HasPrefix(ref, "attach://") && !form.hasFilePart(strings.TrimPrefix(ref, "attach://")) {
-			return true
-		}
-	}
-	return false
 }
 
 // addFormFieldInputRichMessage adds the attach:// uploads referenced by a rich message
