@@ -2,6 +2,7 @@ package bot
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 )
 
@@ -78,5 +79,23 @@ func TestIsMigrateErrorFalse(t *testing.T) {
 	err := errors.New("some other error")
 	if IsMigrateError(err) {
 		t.Errorf("expected IsMigrateError to return false")
+	}
+}
+
+func TestErrorsMatchSentinelsWhenWrapped(t *testing.T) {
+	tooMany := &TooManyRequestsError{Message: "slow down", RetryAfter: 5}
+	if !errors.Is(tooMany, ErrorTooManyRequests) {
+		t.Errorf("expected errors.Is to match ErrorTooManyRequests")
+	}
+	if !IsTooManyRequestsError(fmt.Errorf("send message: %w", tooMany)) {
+		t.Errorf("expected IsTooManyRequestsError to match a wrapped error")
+	}
+
+	migrate := &MigrateError{Message: "chat migrated", MigrateToChatID: 12345}
+	if !errors.Is(migrate, ErrorBadRequest) {
+		t.Errorf("expected errors.Is to match ErrorBadRequest")
+	}
+	if !IsMigrateError(fmt.Errorf("send message: %w", migrate)) {
+		t.Errorf("expected IsMigrateError to match a wrapped error")
 	}
 }
