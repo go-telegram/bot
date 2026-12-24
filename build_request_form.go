@@ -246,11 +246,18 @@ func isNilValue(value any) bool {
 
 // sameReader reports whether two attachments are one reader, i.e. one file referenced
 // twice rather than two files claiming a single part name.
-func sameReader(a, b io.Reader) bool {
+func sameReader(a, b io.Reader) (same bool) {
 	ta := reflect.TypeOf(a)
 	if ta == nil || ta != reflect.TypeOf(b) || !ta.Comparable() {
 		return false
 	}
+	// A comparable wrapper such as io.NopCloser can contain an interface
+	// holding a slice. Go 1.18 has no reflect.Value.Comparable.
+	defer func() {
+		if recover() != nil {
+			same = false
+		}
+	}()
 	return a == b
 }
 

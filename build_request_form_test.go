@@ -11,6 +11,17 @@ import (
 	"github.com/go-telegram/bot/models"
 )
 
+func TestWrappedReaderDuplicatePart(t *testing.T) {
+	writer := multipart.NewWriter(io.Discard)
+	form := newRequestForm(writer)
+	if err := form.addFilePart("media", "a", io.NopCloser(sliceReader{1})); err != nil {
+		t.Fatal(err)
+	}
+	if err := form.addFilePart("media", "b", io.NopCloser(sliceReader{2})); err == nil {
+		t.Fatal("expected a duplicate part error")
+	}
+}
+
 type structReader struct{}
 
 func (structReader) Read(p []byte) (int, error) {
