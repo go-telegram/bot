@@ -28,6 +28,29 @@ func TestTransactionPartner_UnmarshalJSON_User(t *testing.T) {
 	}
 }
 
+func TestTransactionPartner_UnmarshalJSON_UserGift(t *testing.T) {
+	src := `{"type":"user","transaction_type":"gift_purchase","user":{"id":42},"gift":{"id":"5170145012310081615","sticker":{"file_id":"abc"},"star_count":15}}`
+
+	m := TransactionPartner{}
+
+	err := json.Unmarshal([]byte(src), &m)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if m.User == nil || m.User.Gift == nil {
+		t.Fatal("invalid Gift")
+	}
+
+	if m.User.Gift.ID != "5170145012310081615" {
+		t.Fatalf("invalid gift id %s, expect 5170145012310081615", m.User.Gift.ID)
+	}
+
+	if m.User.Gift.StarCount != 15 {
+		t.Fatalf("invalid star count %d, expect 15", m.User.Gift.StarCount)
+	}
+}
+
 func TestTransactionPartner_UnmarshalJSON_Other(t *testing.T) {
 	src := `{"type":"other"}`
 
