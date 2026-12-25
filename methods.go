@@ -1039,9 +1039,7 @@ func (b *Bot) SendGame(ctx context.Context, params *SendGameParams) (*models.Mes
 
 // SetGameScore https://core.telegram.org/bots/api#setgamescore
 func (b *Bot) SetGameScore(ctx context.Context, params *SetGameScoreParams) (*models.Message, error) {
-	result := &models.Message{}
-	err := b.rawRequest(ctx, "setGameScore", params, result)
-	return result, err
+	return b.editMethodRequest(ctx, "setGameScore", params)
 }
 
 // GetGameHighScores https://core.telegram.org/bots/api#getgamehighscores
@@ -1296,7 +1294,7 @@ func (b *Bot) GetUserProfileAudios(ctx context.Context, params *GetUserProfileAu
 	return result, err
 }
 
-// editMethodRequest is a helper for edit/stop methods that return *Message for regular messages
+// editMethodRequest is a helper for edit/stop/setGameScore methods that return *Message for regular messages
 // or true (bool) for inline messages. When the API returns a boolean, nil Message is returned.
 func (b *Bot) editMethodRequest(ctx context.Context, method string, params any) (*models.Message, error) {
 	var raw json.RawMessage
