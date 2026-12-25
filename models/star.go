@@ -90,7 +90,7 @@ type TransactionPartnerUser struct {
 	SubscriptionPeriod          int                    `json:"subscription_period,omitempty"`
 	PaidMedia                   []*PaidMedia           `json:"paid_media,omitempty"`
 	PaidMediaPayload            string                 `json:"paid_media_payload,omitempty"`
-	Gift                        string                 `json:"gift,omitempty"`
+	Gift                        *Gift                  `json:"gift,omitempty"`
 	PremiumSubscriptionDuration int                    `json:"premium_subscription_duration,omitempty"`
 }
 
