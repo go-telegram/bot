@@ -22,3 +22,32 @@ func TestUniqueGiftInfo_Text(t *testing.T) {
 		t.Fatal("is_private not decoded")
 	}
 }
+
+// TestAcceptedGiftTypes_MarshalJSON_False verifies false values are sent: setBusinessAccountGiftSettings
+// rejects a missing premium_subscription and reads a missing gifts_from_channels as true.
+func TestAcceptedGiftTypes_MarshalJSON_False(t *testing.T) {
+	data, err := json.Marshal(AcceptedGiftTypes{})
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	want := `{"unlimited_gifts":false,"limited_gifts":false,"unique_gifts":false,"premium_subscription":false,"gifts_from_channels":false}`
+	if string(data) != want {
+		t.Fatalf("got %s, want %s", data, want)
+	}
+}
+
+// TestChatFullInfo_AcceptedGiftTypes verifies premium_subscription decodes and is kept when encoded back.
+func TestChatFullInfo_AcceptedGiftTypes(t *testing.T) {
+	src := `{"unlimited_gifts":true,"limited_gifts":true,"unique_gifts":true,"premium_subscription":true,"gifts_from_channels":true}`
+	var chat ChatFullInfo
+	if err := json.Unmarshal([]byte(`{"id":1,"type":"private","accepted_gift_types":`+src+`}`), &chat); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	data, err := json.Marshal(chat.AcceptedGiftTypes)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if string(data) != src {
+		t.Fatalf("got %s, want %s", data, src)
+	}
+}
