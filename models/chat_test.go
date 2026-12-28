@@ -36,6 +36,16 @@ func TestChatJoinRequest_QueryID(t *testing.T) {
 	}
 }
 
+func TestChatInviteLink_Subscription(t *testing.T) {
+	var link ChatInviteLink
+	if err := json.Unmarshal([]byte(`{"subscription_period":2592000,"subscription_price":100}`), &link); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if link.SubscriptionPeriod != 2592000 || link.SubscriptionPrice != 100 {
+		t.Fatalf("subscription = (%d, %d), want (2592000, 100)", link.SubscriptionPeriod, link.SubscriptionPrice)
+	}
+}
+
 // TestChatFullInfo_GuardBot verifies guard_bot decodes when present and stays nil when absent.
 func TestChatFullInfo_GuardBot(t *testing.T) {
 	tests := []struct {
