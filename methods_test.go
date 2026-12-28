@@ -1480,6 +1480,20 @@ func TestBot_Methods(t *testing.T) {
 		assertEqualString(t, "foo", resp.Text)
 	})
 
+	t.Run("SetGameScoreInline", func(t *testing.T) {
+		c := &httpClient{t: t, resp: `true`, reqFields: map[string]string{
+			"inline_message_id": "im",
+		}}
+		b := &Bot{client: c}
+		resp, err := b.SetGameScore(context.Background(), &SetGameScoreParams{
+			InlineMessageID: "im",
+		})
+		assertNoErr(t, err)
+		if resp != nil {
+			t.Fatalf("expected no message, got %+v", resp)
+		}
+	})
+
 	t.Run("GetGameHighScores", func(t *testing.T) {
 		c := &httpClient{t: t, resp: `[{"score":42}]`, reqFields: map[string]string{
 			"chat_id": "123",
@@ -1487,6 +1501,18 @@ func TestBot_Methods(t *testing.T) {
 		b := &Bot{client: c}
 		resp, err := b.GetGameHighScores(context.Background(), &GetGameHighScoresParams{
 			ChatID: 123,
+		})
+		assertNoErr(t, err)
+		assertEqualInt(t, 42, resp[0].Score)
+	})
+
+	t.Run("GetGameHighScoresInline", func(t *testing.T) {
+		c := &httpClient{t: t, resp: `[{"score":42}]`, reqFields: map[string]string{
+			"inline_message_id": "im",
+		}}
+		b := &Bot{client: c}
+		resp, err := b.GetGameHighScores(context.Background(), &GetGameHighScoresParams{
+			InlineMessageID: "im",
 		})
 		assertNoErr(t, err)
 		assertEqualInt(t, 42, resp[0].Score)
