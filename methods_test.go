@@ -687,6 +687,56 @@ func TestBot_Methods(t *testing.T) {
 		assertTrue(t, resp)
 	})
 
+	t.Run("GetUserGifts with filters", func(t *testing.T) {
+		c := &httpClient{t: t, resp: `{}`, reqFields: map[string]string{
+			"user_id":                        "123",
+			"exclude_unlimited":              "true",
+			"exclude_limited_upgradable":     "true",
+			"exclude_limited_non_upgradable": "true",
+			"exclude_from_blockchain":        "true",
+			"exclude_unique":                 "true",
+			"sort_by_price":                  "true",
+		}}
+		b := &Bot{client: c}
+		_, err := b.GetUserGifts(context.Background(), &GetUserGiftsParams{
+			UserID:                      123,
+			ExcludeUnlimited:            true,
+			ExcludeLimitedUpgradable:    true,
+			ExcludeLimitedNonUpgradable: true,
+			ExcludeFromBlockchain:       true,
+			ExcludeUnique:               true,
+			SortByPrice:                 true,
+		})
+		assertNoErr(t, err)
+	})
+
+	t.Run("GetChatGifts with filters", func(t *testing.T) {
+		c := &httpClient{t: t, resp: `{}`, reqFields: map[string]string{
+			"chat_id":                        "123",
+			"exclude_unsaved":                "true",
+			"exclude_saved":                  "true",
+			"exclude_unlimited":              "true",
+			"exclude_limited_upgradable":     "true",
+			"exclude_limited_non_upgradable": "true",
+			"exclude_from_blockchain":        "true",
+			"exclude_unique":                 "true",
+			"sort_by_price":                  "true",
+		}}
+		b := &Bot{client: c}
+		_, err := b.GetChatGifts(context.Background(), &GetChatGiftsParams{
+			ChatID:                      123,
+			ExcludeUnsaved:              true,
+			ExcludeSaved:                true,
+			ExcludeUnlimited:            true,
+			ExcludeLimitedUpgradable:    true,
+			ExcludeLimitedNonUpgradable: true,
+			ExcludeFromBlockchain:       true,
+			ExcludeUnique:               true,
+			SortByPrice:                 true,
+		})
+		assertNoErr(t, err)
+	})
+
 	t.Run("PinChatMessage", func(t *testing.T) {
 		c := &httpClient{t: t, resp: `true`, reqFields: map[string]string{
 			"chat_id": "123",
