@@ -35,10 +35,11 @@ type Gift struct {
 
 // AcceptedGiftTypes https://core.telegram.org/bots/api#acceptedgifttypes
 type AcceptedGiftTypes struct {
-	UnlimitedGifts    bool `json:"unlimited_gifts"`
-	LimitedGifts      bool `json:"limited_gifts"`
-	UniqueGifts       bool `json:"unique_gifts"`
-	GiftsFromChannels bool `json:"gifts_from_channels,omitempty"`
+	UnlimitedGifts      bool `json:"unlimited_gifts"`
+	LimitedGifts        bool `json:"limited_gifts"`
+	UniqueGifts         bool `json:"unique_gifts"`
+	PremiumSubscription bool `json:"premium_subscription"`
+	GiftsFromChannels   bool `json:"gifts_from_channels"`
 }
 
 // OwnedGift https://core.telegram.org/bots/api#ownedgift
