@@ -711,6 +711,38 @@ func TestBot_Methods(t *testing.T) {
 		assertTrue(t, resp)
 	})
 
+	t.Run("PinChatMessage in a business chat", func(t *testing.T) {
+		c := &httpClient{t: t, resp: `true`, reqFields: map[string]string{
+			"business_connection_id": "abc",
+			"chat_id":                "123",
+			"message_id":             "7",
+		}}
+		b := &Bot{client: c}
+		resp, err := b.PinChatMessage(context.Background(), &PinChatMessageParams{
+			BusinessConnectionID: "abc",
+			ChatID:               123,
+			MessageID:            7,
+		})
+		assertNoErr(t, err)
+		assertTrue(t, resp)
+	})
+
+	t.Run("UnpinChatMessage in a business chat", func(t *testing.T) {
+		c := &httpClient{t: t, resp: `true`, reqFields: map[string]string{
+			"business_connection_id": "abc",
+			"chat_id":                "123",
+			"message_id":             "7",
+		}}
+		b := &Bot{client: c}
+		resp, err := b.UnpinChatMessage(context.Background(), &UnpinChatMessageParams{
+			BusinessConnectionID: "abc",
+			ChatID:               123,
+			MessageID:            7,
+		})
+		assertNoErr(t, err)
+		assertTrue(t, resp)
+	})
+
 	t.Run("UnpinAllChatMessages", func(t *testing.T) {
 		c := &httpClient{t: t, resp: `true`, reqFields: map[string]string{
 			"chat_id": "123",

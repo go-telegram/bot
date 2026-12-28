@@ -669,14 +669,16 @@ type SetChatDescriptionParams struct {
 }
 
 type PinChatMessageParams struct {
-	ChatID              any  `json:"chat_id"`
-	MessageID           int  `json:"message_id"`
-	DisableNotification bool `json:"disable_notification,omitempty"`
+	BusinessConnectionID string `json:"business_connection_id,omitempty"`
+	ChatID               any    `json:"chat_id"`
+	MessageID            int    `json:"message_id"`
+	DisableNotification  bool   `json:"disable_notification,omitempty"`
 }
 
 type UnpinChatMessageParams struct {
-	ChatID    any `json:"chat_id"`
-	MessageID int `json:"message_id,omitempty"`
+	BusinessConnectionID string `json:"business_connection_id,omitempty"`
+	ChatID               any    `json:"chat_id"`
+	MessageID            int    `json:"message_id,omitempty"`
 }
 
 type UnpinAllChatMessagesParams struct {
