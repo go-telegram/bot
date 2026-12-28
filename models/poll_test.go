@@ -22,3 +22,13 @@ func TestInputPollOptionMarshalJSON_embedsInputMediaType(t *testing.T) {
 		t.Fatalf("expected type photo in JSON: %s", s)
 	}
 }
+
+func TestPollMedia_Link(t *testing.T) {
+	var media PollMedia
+	if err := json.Unmarshal([]byte(`{"link":{"url":"https://example.com"}}`), &media); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if media.Link == nil || media.Link.URL != "https://example.com" {
+		t.Fatalf("link = %+v, want URL https://example.com", media.Link)
+	}
+}
