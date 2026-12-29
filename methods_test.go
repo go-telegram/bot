@@ -2186,3 +2186,36 @@ func TestBot_SetMySettings(t *testing.T) {
 		}
 	})
 }
+
+func TestDefaultTrueParams(t *testing.T) {
+	t.Parallel()
+
+	for _, tt := range []struct {
+		name  string
+		value *bool
+		want  string
+	}{
+		{name: "omitted", value: nil},
+		{name: "true", value: True(), want: "true"},
+		{name: "false", value: False(), want: "false"},
+	} {
+		client := func(t *testing.T, resp, field string) *httpClient {
+			if tt.value == nil {
+				return &httpClient{t: t, resp: resp, absent: []string{field}}
+			}
+			return &httpClient{t: t, resp: resp, reqFields: map[string]string{field: tt.want}}
+		}
+
+		t.Run("SendPoll allows_revoting "+tt.name, func(t *testing.T) {
+			b := &Bot{client: client(t, `{}`, "allows_revoting")}
+			_, err := b.SendPoll(context.Background(), &SendPollParams{ChatID: 123, AllowsRevoting: tt.value})
+			assertNoErr(t, err)
+		})
+
+		t.Run("PromoteChatMember can_restrict_members "+tt.name, func(t *testing.T) {
+			b := &Bot{client: client(t, `true`, "can_restrict_members")}
+			_, err := b.PromoteChatMember(context.Background(), &PromoteChatMemberParams{ChatID: 123, CanRestrictMembers: tt.value})
+			assertNoErr(t, err)
+		})
+	}
+}
