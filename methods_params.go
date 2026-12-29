@@ -449,7 +449,7 @@ type SendPollParams struct {
 	ExplanationMedia       models.InputMedia        `json:"explanation_media,omitempty"`
 	MembersOnly            bool                     `json:"members_only,omitempty"`
 	CountryCodes           []string                 `json:"country_codes,omitempty"`
-	AllowsRevoting         bool                     `json:"allows_revoting,omitempty"`
+	AllowsRevoting         *bool                    `json:"allows_revoting,omitempty"`
 	ShuffleOptions         bool                     `json:"shuffle_options,omitempty"`
 	AllowAddingOptions     bool                     `json:"allow_adding_options,omitempty"`
 	HideResultsUntilCloses bool                     `json:"hide_results_until_closes,omitempty"`
@@ -552,7 +552,7 @@ type PromoteChatMemberParams struct {
 	CanManageChat           bool  `json:"can_manage_chat,omitempty"`
 	CanDeleteMessages       bool  `json:"can_delete_messages,omitempty"`
 	CanManageVideoChats     bool  `json:"can_manage_video_chats,omitempty"`
-	CanRestrictMembers      bool  `json:"can_restrict_members,omitempty"`
+	CanRestrictMembers      *bool `json:"can_restrict_members,omitempty"`
 	CanPromoteMembers       bool  `json:"can_promote_members,omitempty"`
 	CanChangeInfo           bool  `json:"can_change_info,omitempty"`
 	CanInviteUsers          bool  `json:"can_invite_users,omitempty"`
