@@ -204,6 +204,8 @@ func buildRequestForm(w *multipart.Writer, params any) (int, error) {
 			err = addFormFieldInputMediaSlice(form, fieldName, ss)
 		case []models.InlineQueryResult:
 			err = addFormFieldInlineQueryResultSlice(form, fieldName, vv)
+		case []models.PassportElementError:
+			err = addFormFieldPassportElementErrorSlice(form, fieldName, vv)
 		case models.InputSticker:
 			err = addFormFieldInputSticker(form, fieldName, vv)
 		case []models.InputSticker:
@@ -463,6 +465,22 @@ func addFormFieldInlineQueryResultSlice(form *requestForm, fieldName string, val
 	var lines []string
 	for _, media := range value {
 		line, errEncode := media.MarshalCustom()
+		if errEncode != nil {
+			return errEncode
+		}
+		lines = append(lines, string(line))
+	}
+
+	return form.addFieldPart(fieldName, strings.NewReader("["+strings.Join(lines, ",")+"]"))
+}
+
+func addFormFieldPassportElementErrorSlice(form *requestForm, fieldName string, value []models.PassportElementError) error {
+	var lines []string
+	for i, item := range value {
+		if isNilValue(item) {
+			return fmt.Errorf("nil value for field %s at index %d", fieldName, i)
+		}
+		line, errEncode := item.MarshalCustom()
 		if errEncode != nil {
 			return errEncode
 		}

@@ -23,10 +23,10 @@ func (PassportElementErrorDataField) passportElementErrorTag() {}
 
 func (m *PassportElementErrorDataField) MarshalCustom() ([]byte, error) {
 	ret := struct {
-		Type string `json:"type"`
+		Source string `json:"source"`
 		*PassportElementErrorDataField
 	}{
-		Type:                          "data",
+		Source:                        "data",
 		PassportElementErrorDataField: m,
 	}
 
@@ -44,10 +44,10 @@ func (PassportElementErrorFrontSide) passportElementErrorTag() {}
 
 func (m *PassportElementErrorFrontSide) MarshalCustom() ([]byte, error) {
 	ret := struct {
-		Type string `json:"type"`
+		Source string `json:"source"`
 		*PassportElementErrorFrontSide
 	}{
-		Type:                          "front_side",
+		Source:                        "front_side",
 		PassportElementErrorFrontSide: m,
 	}
 
@@ -65,10 +65,10 @@ func (PassportElementErrorReverseSide) passportElementErrorTag() {}
 
 func (m *PassportElementErrorReverseSide) MarshalCustom() ([]byte, error) {
 	ret := struct {
-		Type string `json:"type"`
+		Source string `json:"source"`
 		*PassportElementErrorReverseSide
 	}{
-		Type:                            "reverse_side",
+		Source:                          "reverse_side",
 		PassportElementErrorReverseSide: m,
 	}
 
@@ -86,10 +86,10 @@ func (PassportElementErrorSelfie) passportElementErrorTag() {}
 
 func (m *PassportElementErrorSelfie) MarshalCustom() ([]byte, error) {
 	ret := struct {
-		Type string `json:"type"`
+		Source string `json:"source"`
 		*PassportElementErrorSelfie
 	}{
-		Type:                       "selfie",
+		Source:                     "selfie",
 		PassportElementErrorSelfie: m,
 	}
 
@@ -107,10 +107,10 @@ func (PassportElementErrorFile) passportElementErrorTag() {}
 
 func (m *PassportElementErrorFile) MarshalCustom() ([]byte, error) {
 	ret := struct {
-		Type string `json:"type"`
+		Source string `json:"source"`
 		*PassportElementErrorFile
 	}{
-		Type:                     "file",
+		Source:                   "file",
 		PassportElementErrorFile: m,
 	}
 
@@ -128,10 +128,10 @@ func (PassportElementErrorFiles) passportElementErrorTag() {}
 
 func (m *PassportElementErrorFiles) MarshalCustom() ([]byte, error) {
 	ret := struct {
-		Type string `json:"type"`
+		Source string `json:"source"`
 		*PassportElementErrorFiles
 	}{
-		Type:                      "files",
+		Source:                    "files",
 		PassportElementErrorFiles: m,
 	}
 
@@ -149,10 +149,10 @@ func (PassportElementErrorTranslationFile) passportElementErrorTag() {}
 
 func (m *PassportElementErrorTranslationFile) MarshalCustom() ([]byte, error) {
 	ret := struct {
-		Type string `json:"type"`
+		Source string `json:"source"`
 		*PassportElementErrorTranslationFile
 	}{
-		Type:                                "translation_file",
+		Source:                              "translation_file",
 		PassportElementErrorTranslationFile: m,
 	}
 
@@ -170,10 +170,10 @@ func (PassportElementErrorTranslationFiles) passportElementErrorTag() {}
 
 func (m *PassportElementErrorTranslationFiles) MarshalCustom() ([]byte, error) {
 	ret := struct {
-		Type string `json:"type"`
+		Source string `json:"source"`
 		*PassportElementErrorTranslationFiles
 	}{
-		Type:                                 "translation_files",
+		Source:                               "translation_files",
 		PassportElementErrorTranslationFiles: m,
 	}
 
@@ -191,10 +191,10 @@ func (PassportElementErrorUnspecified) passportElementErrorTag() {}
 
 func (m *PassportElementErrorUnspecified) MarshalCustom() ([]byte, error) {
 	ret := struct {
-		Type string `json:"type"`
+		Source string `json:"source"`
 		*PassportElementErrorUnspecified
 	}{
-		Type:                            "unspecified",
+		Source:                          "unspecified",
 		PassportElementErrorUnspecified: m,
 	}
 

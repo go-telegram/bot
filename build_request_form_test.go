@@ -1061,6 +1061,55 @@ func Test_buildRequestForm_typedNilMediaSliceItem(t *testing.T) {
 	}
 }
 
+func Test_buildRequestForm_nilPassportElementError(t *testing.T) {
+	valid := &models.PassportElementErrorSelfie{Type: "passport", FileHash: "foo", Message: "bar"}
+
+	for name, item := range map[string]models.PassportElementError{
+		"nil":       nil,
+		"typed nil": (*models.PassportElementErrorSelfie)(nil),
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := buildRequestForm(multipart.NewWriter(io.Discard), &SetPassportDataErrorsParams{
+				Errors: []models.PassportElementError{valid, item},
+			})
+			if err == nil || !strings.Contains(err.Error(), "nil value for field errors at index 1") {
+				t.Fatalf("expected a nil value error, got %v", err)
+			}
+		})
+	}
+}
+
+func Test_buildRequestForm_noPassportElementErrors(t *testing.T) {
+	for name, value := range map[string][]models.PassportElementError{
+		"nil":   nil,
+		"empty": {},
+	} {
+		t.Run(name, func(t *testing.T) {
+			buf := bytes.NewBuffer(nil)
+			form := multipart.NewWriter(buf)
+			form.SetBoundary("XXX") //nolint
+
+			if _, err := buildRequestForm(form, &SetPassportDataErrorsParams{UserID: 123, Errors: value}); err != nil {
+				t.Fatal(err)
+			}
+			if err := form.Close(); err != nil {
+				t.Fatal(err)
+			}
+
+			assertFormData(t, buf.String(), `--XXX
+Content-Disposition: form-data; name="user_id"
+
+123
+--XXX
+Content-Disposition: form-data; name="errors"
+
+[]
+--XXX--
+`)
+		})
+	}
+}
+
 // A typed nil in a single InputMedia field is the same class of value.
 func Test_buildRequestForm_typedNilMediaField(t *testing.T) {
 	params := EditMessageMediaParams{
