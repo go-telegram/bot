@@ -1456,6 +1456,40 @@ func TestBot_Methods(t *testing.T) {
 		assertTrue(t, resp)
 	})
 
+	t.Run("SetPassportDataErrors with errors", func(t *testing.T) {
+		c := &httpClient{t: t, resp: `true`, reqFields: map[string]string{
+			"user_id": "123",
+			"errors": `[` +
+				`{"source":"data","type":"passport","field_name":"first_name","data_hash":"h1","message":"m1"},` +
+				`{"source":"front_side","type":"driver_license","file_hash":"h2","message":"m2"},` +
+				`{"source":"reverse_side","type":"identity_card","file_hash":"h3","message":"m3"},` +
+				`{"source":"selfie","type":"internal_passport","file_hash":"h4","message":"m4"},` +
+				`{"source":"file","type":"utility_bill","file_hash":"h5","message":"m5"},` +
+				`{"source":"files","type":"bank_statement","file_hashes":["h6","h7"],"message":"m6"},` +
+				`{"source":"translation_file","type":"rental_agreement","file_hash":"h8","message":"m7"},` +
+				`{"source":"translation_files","type":"passport_registration","file_hashes":["h9","h10"],"message":"m8"},` +
+				`{"source":"unspecified","type":"temporary_registration","element_hash":"h11","message":"m9"}` +
+				`]`,
+		}}
+		b := &Bot{client: c}
+		resp, err := b.SetPassportDataErrors(context.Background(), &SetPassportDataErrorsParams{
+			UserID: 123,
+			Errors: []models.PassportElementError{
+				&models.PassportElementErrorDataField{Type: "passport", FieldName: "first_name", DataHash: "h1", Message: "m1"},
+				&models.PassportElementErrorFrontSide{Type: "driver_license", FileHash: "h2", Message: "m2"},
+				&models.PassportElementErrorReverseSide{Type: "identity_card", FileHash: "h3", Message: "m3"},
+				&models.PassportElementErrorSelfie{Type: "internal_passport", FileHash: "h4", Message: "m4"},
+				&models.PassportElementErrorFile{Type: "utility_bill", FileHash: "h5", Message: "m5"},
+				&models.PassportElementErrorFiles{Type: "bank_statement", FileHashes: []string{"h6", "h7"}, Message: "m6"},
+				&models.PassportElementErrorTranslationFile{Type: "rental_agreement", FileHash: "h8", Message: "m7"},
+				&models.PassportElementErrorTranslationFiles{Type: "passport_registration", FileHashes: []string{"h9", "h10"}, Message: "m8"},
+				&models.PassportElementErrorUnspecified{Type: "temporary_registration", ElementHash: "h11", Message: "m9"},
+			},
+		})
+		assertNoErr(t, err)
+		assertTrue(t, resp)
+	})
+
 	t.Run("SendGame", func(t *testing.T) {
 		c := &httpClient{t: t, resp: `{"text":"foo"}`, reqFields: map[string]string{
 			"chat_id": "123",
