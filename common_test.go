@@ -301,3 +301,19 @@ func TestRandomString(t *testing.T) {
 		}
 	}
 }
+
+func TestEscapeMarkdownUnicode(t *testing.T) {
+	if got, want := EscapeMarkdown("café_東京! \xff"), "café\\_東京\\! \ufffd"; got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func BenchmarkEscapeMarkdown(b *testing.B) {
+	for _, text := range []string{"Build finished", "Build #123 for api_server (main) passed in 42s. ✅"} {
+		b.Run(text, func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				_ = EscapeMarkdown(text)
+			}
+		})
+	}
+}
