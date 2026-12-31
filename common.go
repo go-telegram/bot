@@ -19,14 +19,15 @@ const shouldBeEscaped = "_*[]()~`>#+-=|{}.!"
 // Use it for user input and other dynamic text.
 // For example, EscapeMarkdown("Hello_world") returns "Hello\_world".
 func EscapeMarkdown(s string) string {
-	var result []rune
+	var result strings.Builder
+	result.Grow(len(s))
 	for _, r := range s {
 		if r == '\\' || strings.ContainsRune(shouldBeEscaped, r) {
-			result = append(result, '\\')
+			result.WriteByte('\\')
 		}
-		result = append(result, r)
+		result.WriteRune(r)
 	}
-	return string(result)
+	return result.String()
 }
 
 // EscapeMarkdownUnescaped escapes special symbols that are not already escaped
