@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/go-telegram/bot/models"
 )
@@ -2185,4 +2186,52 @@ func TestBot_SetMySettings(t *testing.T) {
 			t.Fatalf("placeholder: got %v, want %q", got, placeholder)
 		}
 	})
+}
+
+func TestBot_DeleteChatStickerSet(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		params *DeleteChatStickerSetParams
+	}{
+		{
+			name: "chat_id only",
+			params: &DeleteChatStickerSetParams{
+				ChatID: 1,
+			},
+		},
+		{
+			name: "legacy sticker_set_name ignored",
+			params: &DeleteChatStickerSetParams{
+				ChatID:         1,
+				StickerSetName: "legacy_set",
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			c := &httpClient{
+				t:       t,
+				resp:    `true`,
+				reqPath: "/bot1:token/deleteChatStickerSet",
+				reqFields: map[string]string{
+					"chat_id": "1",
+				},
+				absent: []string{"sticker_set_name"},
+			}
+			b, err := New("1:token", WithSkipGetMe(), WithHTTPClient(time.Second, c))
+			if err != nil {
+				t.Fatalf("New: %v", err)
+			}
+
+			resp, err := b.DeleteChatStickerSet(context.Background(), tc.params)
+			assertNoErr(t, err)
+			assertTrue(t, resp)
+		})
+	}
 }

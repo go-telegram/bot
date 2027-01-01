@@ -770,8 +770,10 @@ type UnpinAllGeneralForumTopicMessagesParams struct {
 }
 
 type DeleteChatStickerSetParams struct {
-	ChatID         any    `json:"chat_id"`
-	StickerSetName string `json:"sticker_set_name"`
+	ChatID any `json:"chat_id"`
+
+	// Deprecated: Telegram's deleteChatStickerSet method accepts only chat_id.
+	StickerSetName string `json:"-"`
 }
 
 type AnswerCallbackQueryParams struct {
