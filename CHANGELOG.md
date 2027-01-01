@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fix `DeleteChatStickerSet` to omit `sticker_set_name` from requests; the
+  deprecated `DeleteChatStickerSetParams.StickerSetName` field is now ignored
+  (#353).
+
 ## v1.32.0 (2026-12-14)
 
 - Use `WithShutdownGrace(d)` with a positive duration to give running handlers
