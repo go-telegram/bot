@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Bot API methods return an error when Telegram sends `ok: true` with a non-2xx HTTP status (#352).
+
 ## v1.32.0 (2026-12-14)
 
 - Use `WithShutdownGrace(d)` with a positive duration to give running handlers
