@@ -3,6 +3,7 @@ package bot
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"strings"
@@ -227,6 +228,54 @@ func Test_rawRequest_customMarshalAndInputMediaFieldsCount(t *testing.T) {
 			}
 			if !bytes.Contains(body, []byte(c.part)) {
 				t.Fatalf("body must contain %s, got:\n%s", c.part, body)
+			}
+		})
+	}
+}
+
+func TestGetMeHTTPStatus(t *testing.T) {
+	const success = `{"ok":true,"result":{"id":1}}`
+	cases := []struct {
+		status int
+		body   string
+		wantID int64
+	}{
+		{http.StatusOK, success, 1},
+		{http.StatusBadGateway, success, 0},
+		{http.StatusTooManyRequests, `{"ok":false,"error_code":429,"parameters":{"retry_after":7}}`, 0},
+	}
+
+	for _, tc := range cases {
+		t.Run(http.StatusText(tc.status), func(t *testing.T) {
+			calls := 0
+			b := &Bot{client: getUpdatesClientFunc(func(*http.Request) (*http.Response, error) {
+				calls++
+				return &http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
+			})}
+			result, err := b.GetMe(context.Background())
+			if calls != 1 {
+				t.Errorf("got %d requests, want 1", calls)
+			}
+			if result.ID != tc.wantID {
+				t.Errorf("got ID %d, want %d", result.ID, tc.wantID)
+			}
+			switch tc.status {
+			case http.StatusOK:
+				if err != nil {
+					t.Errorf("unexpected error: %v", err)
+				}
+			case http.StatusBadGateway:
+				if err == nil || !strings.Contains(err.Error(), "getMe") || !strings.Contains(err.Error(), "502") {
+					t.Errorf("expected error containing getMe and 502, got %v", err)
+				}
+			case http.StatusTooManyRequests:
+				var rateLimit *TooManyRequestsError
+				if !errors.As(err, &rateLimit) {
+					t.Fatalf("expected *TooManyRequestsError, got %v", err)
+				}
+				if rateLimit.RetryAfter != 7 {
+					t.Errorf("got RetryAfter %d, want 7", rateLimit.RetryAfter)
+				}
 			}
 		})
 	}

@@ -133,6 +133,10 @@ func (b *Bot) rawRequest(ctx context.Context, method string, params any, dest an
 		}
 	}
 
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return fmt.Errorf("unexpected HTTP status %d for method %s", resp.StatusCode, method)
+	}
+
 	if !bytes.Equal(r.Result, []byte("[]")) {
 		if b.isDebug {
 			b.debugHandler("response from '%s' with payload '%s'", strings.Replace(u, b.token, "***", 1), body)
