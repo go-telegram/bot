@@ -1482,3 +1482,24 @@ func Test_buildRequestForm_pollOptionMedia(t *testing.T) {
 		})
 	}
 }
+
+func Test_buildRequestForm_getChatMenuButtonChatID(t *testing.T) {
+	for name, tc := range map[string]struct {
+		params *GetChatMenuButtonParams
+		want   int
+	}{
+		"default menu button": {&GetChatMenuButtonParams{}, 0},
+		"specific chat":       {&GetChatMenuButtonParams{ChatID: 123}, 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			writer := multipart.NewWriter(io.Discard)
+			got, err := buildRequestForm(writer, tc.params)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("fields count = %d, want %d", got, tc.want)
+			}
+		})
+	}
+}
